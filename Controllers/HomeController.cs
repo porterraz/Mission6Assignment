@@ -6,6 +6,13 @@ namespace Mission06_Rasmussen.Controllers;
 
 public class HomeController : Controller
 {
+    private MovieCollectionContext _context;
+
+    public HomeController(MovieCollectionContext temp)
+    {
+        _context = temp;
+    }
+
     public IActionResult Index()
     {
         return View();
@@ -15,6 +22,22 @@ public class HomeController : Controller
     {
         return View();
     }
+
+    [HttpGet]
+    public IActionResult EnterMovie()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public IActionResult EnterMovie(Movie response)
+    {
+        _context.Movies.Add(response);
+        _context.SaveChanges();
+
+        return View("Confirmation", response);
+    }
+
     public IActionResult Privacy()
     {
         return View();
