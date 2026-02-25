@@ -1,0 +1,21 @@
+﻿@model Mission06_Rasmussen.Models.Movie
+
+@{
+    ViewData["Title"] = "Delete Movie";
+}
+
+<div class="container mt-4">
+    <h2>Confirm Deletion</h2>
+
+    <div class="alert alert-danger mt-3">
+        <h4>Are you sure you want to delete the movie "@Model.Title"?</h4>
+        <p>This action cannot be undone.</p>
+    </div>
+
+    <form method="post" asp-controller="Home" asp-action="Delete">
+        <input type="hidden" asp-for="MovieId" />
+
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a asp-controller="Home" asp-action="MovieList" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

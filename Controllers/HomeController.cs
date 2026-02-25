@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Mission06_Rasmussen.Models;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace Mission06_Rasmussen.Controllers;
 
@@ -26,16 +28,64 @@ public class HomeController : Controller
     [HttpGet]
     public IActionResult EnterMovie()
     {
-        return View();
+        ViewBag.Categories = _context.Categories.OrderBy(x => x.CategoryName).ToList();
+        return View("EnterMovie", new Movie());
     }
 
     [HttpPost]
     public IActionResult EnterMovie(Movie response)
     {
-        _context.Movies.Add(response);
-        _context.SaveChanges();
+        if (ModelState.IsValid)
+        {
+            _context.Movies.Add(response);
+            _context.SaveChanges();
+            return View("Confirmation", response);
+        }
+        ViewBag.Categories = _context.Categories.OrderBy(x => x.CategoryName).ToList();
+        return View("EnterMovie", response);
+    }
 
-        return View("Confirmation", response);
+    [HttpGet]
+    public IActionResult MovieList()
+    {
+        var movies = _context.Movies.Include(x => x.Category).ToList();
+        return View(movies);
+    }
+
+    [HttpGet]
+    public IActionResult Edit(int id)
+    {
+        var recordToEdit = _context.Movies.Single(x => x.MovieId == id);
+        ViewBag.Categories = _context.Categories.OrderBy(x => x.CategoryName).ToList();
+        return View("EnterMovie", recordToEdit);
+    }
+
+    [HttpPost]
+    public IActionResult Edit(Movie updatedInfo)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.Update(updatedInfo);
+            _context.SaveChanges();
+            return RedirectToAction("MovieList");
+        }
+        ViewBag.Categories = _context.Categories.OrderBy(x => x.CategoryName).ToList();
+        return View("EnterMovie", updatedInfo);
+    }
+
+    [HttpGet]
+    public IActionResult Delete(int id)
+    {
+        var recordToDelete = _context.Movies.Single(x => x.MovieId == id);
+        return View(recordToDelete);
+    }
+
+    [HttpPost]
+    public IActionResult Delete(Movie movie)
+    {
+        _context.Movies.Remove(movie);
+        _context.SaveChanges();
+        return RedirectToAction("MovieList");
     }
 
     public IActionResult Privacy()
