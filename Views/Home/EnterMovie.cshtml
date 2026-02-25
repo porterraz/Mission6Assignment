@@ -1,14 +1,25 @@
-﻿@model Movie
+﻿@model Mission06_Rasmussen.Models.Movie
 @{
-    ViewData["Title"] = "Enter Movie";
+    ViewData["Title"] = (Model.MovieId == 0) ? "Enter Movie" : "Edit Movie";
 }
 
-<h1>Enter a Movie</h1>
+<h1>@ViewData["Title"]</h1>
+
+<div asp-validation-summary="All" class="text-danger font-weight-bold mb-3"></div>
+
 
 <form method="post">
+    <input type="hidden" asp-for="MovieId" />
+
     <div class="form-group">
-        <label asp-for="Category">Category</label>
-        <input asp-for="Category" class="form-control" />
+        <label asp-for="CategoryId">Category</label>
+        <select asp-for="CategoryId" class="form-control">
+            <option value="">Select a Category</option>
+            @foreach (Category c in ViewBag.Categories)
+            {
+                <option value="@c.CategoryId">@c.CategoryName</option>
+            }
+        </select>
     </div>
     <div class="form-group">
         <label asp-for="Title">Title</label>
@@ -17,6 +28,7 @@
     <div class="form-group">
         <label asp-for="Year">Year</label>
         <input asp-for="Year" class="form-control" />
+        <span asp-validation-for="Year" class="text-danger"></span>
     </div>
     <div class="form-group">
         <label asp-for="Director">Director</label>
@@ -39,6 +51,13 @@
         </select>
     </div>
     <div class="form-group">
+        <label asp-for="CopiedToPlex">Copied to Plex</label>
+        <select asp-for="CopiedToPlex" class="form-control">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+        </select>
+    </div>
+    <div class="form-group">
         <label asp-for="LentTo">Lent To</label>
         <input asp-for="LentTo" class="form-control" />
     </div>
@@ -47,5 +66,7 @@
         <input asp-for="Notes" class="form-control" maxlength="25" />
     </div>
     <br />
-    <button type="submit" class="btn btn-primary">Submit Movie</button>
+    <button type="submit" class="btn btn-primary">
+        @(Model.MovieId == 0 ? "Submit Movie" : "Save Changes")
+    </button>
 </form>
